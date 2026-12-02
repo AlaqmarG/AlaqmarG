@@ -10,7 +10,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 const QUERY = `query($login:String!){user(login:$login){
   contributionsCollection{contributionCalendar{totalContributions weeks{firstDay contributionDays{contributionCount}}}
-    commitContributionsByRepository(maxRepositories:25){repository{nameWithOwner name owner{login} isPrivate isFork pushedAt description stargazerCount primaryLanguage{name color}} contributions(first:1,orderBy:{field:OCCURRED_AT,direction:DESC}){nodes{occurredAt}}}}
+    commitContributionsByRepository(maxRepositories:50){repository{nameWithOwner name owner{login} isPrivate isFork pushedAt description stargazerCount primaryLanguage{name color} languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}} contributions(first:1,orderBy:{field:OCCURRED_AT,direction:DESC}){totalCount nodes{occurredAt}}}}
   recent:repositories(first:12,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name description pushedAt stargazerCount primaryLanguage{name color}}}
   all:repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER){nodes{languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}
 }}`;
@@ -42,8 +42,8 @@ const clip = (s, size, max, mono) => {
   while (/\s+\S{1,3}$/.test(t)) t = t.replace(/\s+\S{1,3}$/, '');
   return t.replace(/[\s,.;:–+-]+$/, '') + '…';
 };
-// Markup and notebooks are left out of the language mix so it reflects code, not page templates.
-const MARKUP = new Set(['HTML', 'CSS', 'SCSS', 'Less', 'Jupyter Notebook', 'Markdown', 'MDX']);
+// Markup, notebooks and build/config files are left out of the language mix so it reflects code.
+const MARKUP = new Set(['HTML', 'CSS', 'SCSS', 'Less', 'Jupyter Notebook', 'Markdown', 'MDX', 'TeX', 'Dockerfile', 'Makefile', 'Shell', 'PLpgSQL']);
 // Dates are shown in the owner's time zone, so a late-evening push lands on the right day.
 const TZ = process.env.PROFILE_TZ || 'America/Toronto';
 const fmtDate = iso => new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' }).format(new Date(iso));
@@ -70,12 +70,23 @@ function model(u) {
     name: ownerLogin.toLowerCase() === LOGIN.toLowerCase() ? n.name : `${ownerLogin}/${n.name}`,
     desc: clean(n.description), date: fmtDate(at), lang: n.primaryLanguage?.name || '', color: n.primaryLanguage?.color || '#8b949e', stars: n.stargazerCount,
   }));
+  // Language mix: each public repo the owner committed to in the last year (org repos included; private repos,
+  // forks and the profile repo excluded) contributes its language shares weighted by the owner's commit count.
+  // Raw byte totals let one large repo dominate; commit weighting tracks where the work actually went.
+  // Falls back to byte totals across owned public repos if there are no commit contributions.
   const langs = new Map();
-  for (const repo of u.all.nodes) for (const e of repo.languages.edges) {
-    if (MARKUP.has(e.node.name)) continue;
-    const cur = langs.get(e.node.name) || { name: e.node.name, color: e.node.color || '#8b949e', size: 0 };
-    cur.size += e.size; langs.set(e.node.name, cur);
+  const addLang = (node, size) => {
+    const cur = langs.get(node.name) || { name: node.name, color: node.color || '#8b949e', size: 0 };
+    cur.size += size; langs.set(node.name, cur);
+  };
+  const worked = (u.contributionsCollection.commitContributionsByRepository || [])
+    .filter(c => c.repository && !c.repository.isPrivate && !c.repository.isFork && !isProfile(c.repository) && c.contributions.totalCount > 0);
+  for (const c of worked) {
+    const edges = c.repository.languages.edges.filter(e => !MARKUP.has(e.node.name));
+    const bytes = edges.reduce((a, e) => a + e.size, 0);
+    if (bytes) for (const e of edges) addLang(e.node, c.contributions.totalCount * e.size / bytes);
   }
+  if (!langs.size) for (const repo of u.all.nodes) for (const e of repo.languages.edges) if (!MARKUP.has(e.node.name)) addLang(e.node, e.size);
   const sorted = [...langs.values()].sort((a, b) => b.size - a.size), sum = sorted.reduce((a, l) => a + l.size, 0) || 1;
   const top = sorted.slice(0, 5).map(l => ({ ...l, pct: l.size / sum }));
   const rest = 1 - top.reduce((a, l) => a + l.pct, 0);
@@ -141,7 +152,7 @@ function render(m, { dark, narrow }) {
     body += text(LW, y, rp.date, { size: narrow ? 14 : 13, fill: p.muted, mono: true, anchor: 'end' });
   });
   const lx0 = narrow ? 0 : 540, LY = narrow ? Y + 30 + m.recent.length * rowH + 14 : Y, LWd = W - lx0;
-  body += label(lx0, LY, 'LANGUAGES, EXCL. HTML/CSS');
+  body += label(lx0, LY, 'LANGUAGES · BY MY COMMITS');
   const by = LY + 16;
   body += `<defs><clipPath id="bar"><rect x="${lx0}" y="${by}" width="${LWd}" height="10" rx="5"/></clipPath><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${dark ? 0.35 : 0.55}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#bar)">`;
   let bx = lx0;
