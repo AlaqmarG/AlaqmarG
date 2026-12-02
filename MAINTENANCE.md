@@ -1,27 +1,32 @@
 # Profile maintenance
 
-README.md owns the professional introduction, employer roles and high-level contributions, education, hobbies and contact links. Native H2 headings provide clear section rules. Full-width single-column table rows group each employer, role and contribution; education follows the same width. Keep this layout usable at 320px without custom responsive CSS. Experience is always visible. Do not restore selected-project tiles, disclosure controls or oversized cards. Pins and repository descriptions are managed separately.
+## Where content lives
+- `README.md`: employer headers (logo, role, dates), the one line under each strip, the one-line `**Repos:**` link list under the project graph, the degree line, and the collapsed Toolbox.
+- `scripts/build.mjs`, CONTENT block (top of the file):
+  - `HERO_LABEL`, `PHRASES` (rotating tagline, 3 phrases), `STAGES` (5 pipeline nodes)
+  - `STRIPS` (3 metric cells per employer plus `education`; each cell is `{viz, value, label, vw?}`, and the viz types are the cases in `viz()`)
+  - `PROJECTS` (graph nodes: `title`, `metric`, `hook` (one line, about 32 characters max), `glyph` picks an animated icon from `GLYPHS`, `color` is a theme key). Adding a project means a node here and a link in the README `Repos` line.
+- Off-the-clock copy: `offClock()` in `scripts/build.mjs`.
+- Palette: `THEMES` in `scripts/lib.mjs`. Brock stays red in both themes.
 
-Keep the identity broad: software development across enterprise teams and game studios. Brock's degree remains explicitly in progress. The RBC contribution describes a self-healing agent, self-learning systems and AI governance at enterprise scale. Do not add internal system names, architecture, deployment counts or employer metrics. Avoid dates, current-role claims, availability announcements and graduation countdowns. Describe the VATSIM S2 rating as earned.
+## Rebuild
+- Run `node scripts/build.mjs` for every generated SVG (4 variants each). A WARN line means a string may overflow its slot.
+- Run `node scripts/build.mjs --still` to bake the reduced-motion state into every SVG for screenshots. Rebuild without the flag before committing.
+- To refresh the live panel locally, run `GITHUB_TOKEN=$(gh auth token) node scripts/live.mjs`. Without a token, or on any API error, it keeps the old files and exits 0.
+- `.github/workflows/profile.yml` runs `live.mjs` every day at 06:17 UTC and on manual dispatch. It commits `assets/live/` only when the output changed.
 
-The employer and university marks have no added backplates or borders. Preserve their original proportions and letterforms. Brock stays red in both themes; Shiloh retains its original purple and blue, with only its ampersand presented in white on dark. The -dark-color.svg names distinguish the coloured variants from earlier white versions. Brock's wordmark supplies its visible name; its image alternative is Brock University. The Sea of Thieves logo is embedded in the hobby illustration. Source URLs and adaptations are recorded in assets/brands/SOURCES.json; keep the source assets needed by the builders.
+## Content rules
+- Use only verified facts. Don't invent or round up numbers, and don't merge two facts into a new claim.
+- Never mention the CS Games 2026 AI-category win or present CS Games as an achievement. That was not the owner's team.
+- Eterna Online is unreleased. Never say or imply that it launched, has players or has numbers.
+- No phone number. Nothing from job-application material.
+- ARC-AGI runs on a simplified 28-task set. Never claim official ARC scores.
+- Keep the page light: at most one short line per job, project hooks live in the graph (not as README bullets), no bullet lists of duties, and visible README text around 250 words or fewer.
+- Headings are `###` only, because H1 and H2 draw rules. No tables. No third-party images or services.
 
-Rebuild affected assets from the repository root:
-
-```sh
-node scripts/build-employer-marks.mjs
-node scripts/build.mjs --module identity
-node scripts/build.mjs --module off-clock
-```
-
-Commit generated assets with their sources. These scripts use Node built-ins and local assets; no credentials or network calls are required. scripts/build.mjs also retains unused legacy project generators and assets, which are not part of the current README. Use the scoped commands above for profile changes.
-
-Identity and brand marks are static. Motion stays in the radar and sailing accents, with prefers-reduced-motion support. Keep meaningful native image alternatives and theme/mobile picture sources. Do not add a separate still-version link.
-
-For sampled-state review:
-
-```sh
-node scripts/build.mjs --module off-clock --snapshot 7 --output frame.svg --dark --narrow
-```
-
-Valid snapshot times are 0 through 14 seconds. Check both themes and narrow layouts. Static renders do not establish browser animation playback; verify GitHub rendering separately when browser access is available. Keep local previews, research, review records and temporary snapshots outside this repository.
+## Design rules
+- Every animation lives in the SVGs as CSS keyframes. An element's un-animated style is its final, visible state, and `prefers-reduced-motion` turns all animation off. The hero's rotating tagline is swapped for a static line listing all 3 phrases (see the `reduce` option in `svgDoc`).
+- Each picture has light, dark, narrow (max-width 600px) and narrow-dark sources. Narrow SVGs are 340 wide with text at 14px or more.
+- Brand marks in `assets/brands/` are unaltered and have no backplates. Sources are listed in `SOURCES.json`.
+- System font stacks only. Keep each SVG under about 400 KB and all assets under about 4 MB (currently about 1.4 MB).
+- The tagline "SWE @ RBC" and the RBC dates go stale after Dec 2026, so update `HERO_LABEL` and the README header then.
