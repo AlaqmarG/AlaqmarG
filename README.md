@@ -75,7 +75,7 @@ BSc (Hons) Computer Science, Co-op · <sub>2023 – 2027</sub>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/education-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/education-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/education-dark.svg">
-  <img src="assets/education.svg" alt="Brock in numbers: 3.89 major GPA out of 4.0, Dean's Honour List; a $29K PS752 Scholarship from Global Affairs Canada; executive and dev team lead of the 900+ member Brock CS Club.">
+  <img src="assets/education.svg" alt="Brock in numbers: 3.89 major GPA out of 4.0, Dean's Honour List; about $36K in scholarships over four years, including the PS752 Scholarship from Global Affairs Canada; executive and dev team lead of the 900+ member Brock CS Club.">
 </picture>
 
 ### Live from GitHub
