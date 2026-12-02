@@ -39,7 +39,7 @@ const STRIPS = {
   ] },
   'education': { color: 'brock', cells: [
     { viz: 'ring', value: '3.89', label: "Major GPA · Dean's Honour List" },
-    { viz: 'line', value: '$29K', label: 'PS752 Scholarship', vw: 150 },
+    { viz: 'line', value: '$36K', label: 'scholarships · 4 years', vw: 150 },
     { viz: 'grid', value: '900+', label: 'CS Club · exec & dev lead', vw: 170 },
   ] },
 };
