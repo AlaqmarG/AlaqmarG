@@ -1,4 +1,4 @@
-// Renders assets/live/status*.svg from public GitHub data (contribution calendar, recent pushes, languages).
+// Renders assets/live/status*.svg from public GitHub data (contribution calendar, recent activity in public repos incl. org repos, languages).
 // Node built-ins only (global fetch). Needs GITHUB_TOKEN. On any failure it logs and exits 0, keeping the previous files.
 // Output is deterministic (no "generated at" stamps, absolute dates) so the Action only commits when data changes.
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -9,7 +9,8 @@ const OUT = new URL('../assets/live/', import.meta.url);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const QUERY = `query($login:String!){user(login:$login){
-  contributionsCollection{contributionCalendar{totalContributions weeks{firstDay contributionDays{contributionCount}}}}
+  contributionsCollection{contributionCalendar{totalContributions weeks{firstDay contributionDays{contributionCount}}}
+    commitContributionsByRepository(maxRepositories:25){repository{nameWithOwner name owner{login} isPrivate isFork pushedAt description stargazerCount primaryLanguage{name color}} contributions(first:1,orderBy:{field:OCCURRED_AT,direction:DESC}){nodes{occurredAt}}}}
   recent:repositories(first:12,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER,orderBy:{field:PUSHED_AT,direction:DESC}){nodes{name description pushedAt stargazerCount primaryLanguage{name color}}}
   all:repositories(first:100,privacy:PUBLIC,isFork:false,ownerAffiliations:OWNER){nodes{languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}
 }}`;
@@ -43,15 +44,31 @@ const clip = (s, size, max, mono) => {
 };
 // Markup and notebooks are left out of the language mix so it reflects code, not page templates.
 const MARKUP = new Set(['HTML', 'CSS', 'SCSS', 'Less', 'Jupyter Notebook', 'Markdown', 'MDX']);
-const fmtDate = iso => { const d = new Date(iso); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`; };
+// Dates are shown in the owner's time zone, so a late-evening push lands on the right day.
+const TZ = process.env.PROFILE_TZ || 'America/Toronto';
+const fmtDate = iso => new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' }).format(new Date(iso));
 
 function model(u) {
   const cal = u.contributionsCollection.contributionCalendar;
   const weeks = cal.weeks.map(w => ({ first: w.firstDay, n: w.contributionDays.reduce((a, d) => a + d.contributionCount, 0) }));
-  // The 4 most recently pushed repos, in push order (rows show name + date only).
-  const own = u.recent.nodes.filter(n => n.name.toLowerCase() !== LOGIN.toLowerCase());
-  const recent = own.slice(0, 4).map(n => ({
-    name: n.name, desc: clean(n.description), date: fmtDate(n.pushedAt), lang: n.primaryLanguage?.name || '', color: n.primaryLanguage?.color || '#8b949e', stars: n.stargazerCount,
+  // The 4 public repos with the most recent activity by this user: repos they own (by last push) plus any
+  // public repo they committed to, including organisation repos (by their latest commit). Private repos,
+  // forks and the profile repo itself (pushed daily by the bot) are never listed.
+  const isProfile = r => r.nameWithOwner ? r.nameWithOwner.toLowerCase() === `${LOGIN}/${LOGIN}`.toLowerCase() : r.name.toLowerCase() === LOGIN.toLowerCase();
+  const seen = new Map();
+  const add = (key, repo, at, ownerLogin) => {
+    const prev = seen.get(key);
+    if (!prev || at > prev.at) seen.set(key, { repo, at, ownerLogin });
+  };
+  for (const n of u.recent.nodes) if (!isProfile(n)) add(`${LOGIN}/${n.name}`.toLowerCase(), n, n.pushedAt, LOGIN);
+  for (const c of u.contributionsCollection.commitContributionsByRepository || []) {
+    const r = c.repository, at = c.contributions.nodes[0]?.occurredAt;
+    if (!r || !at || r.isPrivate || r.isFork || isProfile(r)) continue;
+    add(r.nameWithOwner.toLowerCase(), r, at, r.owner.login);
+  }
+  const recent = [...seen.values()].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 4).map(({ repo: n, at, ownerLogin }) => ({
+    name: ownerLogin.toLowerCase() === LOGIN.toLowerCase() ? n.name : `${ownerLogin}/${n.name}`,
+    desc: clean(n.description), date: fmtDate(at), lang: n.primaryLanguage?.name || '', color: n.primaryLanguage?.color || '#8b949e', stars: n.stargazerCount,
   }));
   const langs = new Map();
   for (const repo of u.all.nodes) for (const e of repo.languages.edges) {
