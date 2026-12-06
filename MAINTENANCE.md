@@ -15,7 +15,9 @@
 - To refresh the live panel locally, run `GITHUB_TOKEN=$(gh auth token) node scripts/live.mjs`. Without a token, or on any API error, it keeps the old files and exits 0.
 - The "Recent pushes" list shows the 4 public repos with your latest activity: owned repos by last push, plus any public repo you committed to (org repos such as BrockCSC) by latest commit. Private repos, forks and this profile repo are never listed. Dates use `PROFILE_TZ` (default America/Toronto).
 - The language bar weights each public repo you committed to in the last year (org repos included; private repos, forks and this repo excluded) by your commit count, then splits it by that repo's language shares. Markup and build files (HTML, CSS, TeX, Shell, Dockerfile, PLpgSQL…) are left out.
-- `.github/workflows/profile.yml` runs `live.mjs` every day at 06:17 UTC and on manual dispatch. It commits `assets/live/` only when the output changed.
+- `.github/workflows/profile.yml` runs `live.mjs` every day at 06:17 UTC and on manual dispatch. It does not touch `main`: `main` is protected by a ruleset (pull request with 1 approval required; only the repo admin can bypass), and the Actions app cannot be added as a bypass actor on a personal repo. Instead it commits the four `status*.svg` files to the root of the `live` branch, only when they changed. The README `Live from GitHub` images load them from `https://raw.githubusercontent.com/AlaqmarG/AlaqmarG/live/`.
+- `assets/live/` is git-ignored on `main`. A local `live.mjs` run writes there for preview only; the published copy is on the `live` branch. To refresh by hand, run `gh workflow run profile.yml`.
+- Changes to `main` go through a pull request. The admin can merge their own with `gh pr merge --admin`.
 
 ## Content rules
 - Use only verified facts. Don't invent or round up numbers, and don't merge two facts into a new claim.

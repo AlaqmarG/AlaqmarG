@@ -81,10 +81,10 @@ BSc (Hons) Computer Science, Co-op · <sub>2023 – 2027</sub>
 ### Live from GitHub
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/live/status-narrow-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/live/status-narrow.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/live/status-dark.svg">
-  <img src="assets/live/status.svg" alt="Live GitHub activity for alaqmarg, redrawn daily by a GitHub Action: contributions in the last year with a bar per week, recently pushed public repositories, and a language breakdown by code size.">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AlaqmarG/AlaqmarG/live/status-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/AlaqmarG/AlaqmarG/live/status-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AlaqmarG/AlaqmarG/live/status-dark.svg">
+  <img src="https://raw.githubusercontent.com/AlaqmarG/AlaqmarG/live/status.svg" alt="Live GitHub activity for alaqmarg, redrawn daily by a GitHub Action: contributions in the last year with a bar per week, recently pushed public repositories, and a language breakdown by code size.">
 </picture>
 
 ### Off the clock
