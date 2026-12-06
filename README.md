@@ -61,10 +61,10 @@ ASP.NET Core telemetry API; live game data into BigQuery to tune in-game economi
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/projects-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/projects-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg">
-  <img src="assets/projects.svg" alt="Project graph with an animated icon per project. PINN research: a PyTorch network solves a cooling ODE with no temperature data, 0.0036 °C mean RMSE. Brock CSC portal: led the dev team on brockcsc.ca; role revocation cut from 1 day to 15 seconds (Next.js, PostgreSQL, Keycloak). Git Out of Town: paint real walls in AR, a 26-hour Swift and ARKit build. Storefront Lab: Gemini redesigns a store until 3 AI shopper agents average above 8 out of 10 (FastAPI, Browser Use). Parallel Knapsack: the first OpenMPI version of a branch-and-bound solver, asking when parallelism pays off (C++). ARC-AGI synthesis: BFS, GBFS and A* search over grid-transformation programs (Python).">
+  <img src="assets/projects.svg" alt="Project graph with an animated icon per project. Brock CSC portal: led the dev team on brockcsc.ca; role revocation cut from 1 day to 15 seconds (Next.js, PostgreSQL, Keycloak). Git Out of Town: paint real walls in AR, a 26-hour Swift and ARKit build. Storefront Lab: Gemini redesigns a store until 3 AI shopper agents average above 8 out of 10 (FastAPI, Browser Use). Parallel Knapsack: the first OpenMPI version of a branch-and-bound solver, asking when parallelism pays off (C++). ARC-AGI synthesis: BFS, GBFS and A* search over grid-transformation programs (Python).">
 </picture>
 
-**Repos:** [PINN research](https://github.com/alaqmarg/pinn-research) · [Brock CSC portal](https://github.com/BrockCSC/website) · [Git Out of Town](https://github.com/alaqmarg/git-out-of-town) · [Storefront Lab](https://github.com/alaqmarg/storefront-lab) · [Parallel Knapsack](https://github.com/alaqmarg/parallel-knapsack) · [ARC-AGI synthesis](https://github.com/alaqmarg/arc-agi-program-synthesis)
+**Repos:** [Brock CSC portal](https://github.com/BrockCSC/website) · [Git Out of Town](https://github.com/alaqmarg/git-out-of-town) · [Storefront Lab](https://github.com/alaqmarg/storefront-lab) · [Parallel Knapsack](https://github.com/alaqmarg/parallel-knapsack) · [ARC-AGI synthesis](https://github.com/alaqmarg/arc-agi-program-synthesis)
 
 ### Education
 
