@@ -103,3 +103,11 @@ BSc (Hons) Computer Science, Co-op · <sub>2023 – 2027</sub>
 Python · TypeScript · C++ · C# · Swift · Luau · roblox-ts · PyTorch · MCP · Node.js · FastAPI · ASP.NET Core · Next.js · Docker · Kubernetes · Terraform · GitHub Actions · PostgreSQL · Redis · Snowflake · BigQuery
 
 </details>
+
+### Contributing
+
+Typo reports are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
+
+### License
+
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
