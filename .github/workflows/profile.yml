@@ -24,14 +24,26 @@ jobs:
         run: node scripts/live.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Commit if the panel changed
+      - name: Publish to the live branch if the panel changed
         run: |
-          git add assets/live
-          if git diff --cached --quiet; then
-            echo "No changes in assets/live"
-            exit 0
-          fi
+          set -e
+          ls assets/live/*.svg > /dev/null
+          out="$RUNNER_TEMP/live"
+          mkdir -p "$out"
+          cp assets/live/*.svg "$out"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin live; then
+            git checkout -f -B live origin/live
+          else
+            git checkout --orphan live
+            git rm -rfq .
+          fi
+          cp "$out"/*.svg .
+          git add -- '*.svg'
+          if git diff --cached --quiet; then
+            echo "No changes in the live panel"
+            exit 0
+          fi
           git commit -m "Refresh live activity panel"
-          git push
+          git push origin live
