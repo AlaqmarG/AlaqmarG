@@ -45,7 +45,6 @@ const STRIPS = {
 };
 // Project graph. glyph = key in GLYPHS (animated icons). hook = the one-line "what is it" (keep ≤ ~32 chars).
 const PROJECTS = [
-  { glyph: 'pinn', title: 'PINN research', metric: '0.0036 °C mean RMSE', hook: 'cooling ODE, no temp data', color: 'pipelines' },
   { glyph: 'csc', title: 'Brock CSC portal', metric: 'revocation 1 day → 15s', hook: 'led the dev team · brockcsc.ca', color: 'brock' },
   { glyph: 'ar', title: 'Git Out of Town', metric: '26-hour AR build', hook: 'paint real walls in AR', color: 'games' },
   { glyph: 'storefront', title: 'Storefront Lab', metric: '3 shopper agents > 8/10', hook: 'AI shoppers rate each redesign', color: 'agents' },
@@ -292,13 +291,6 @@ function strip(cells, color, { dark, narrow }) {
 // A = animator for the whole SVG; gid = this icon's gradient id.
 // =====================================================================================
 const GLYPHS = {
-  pinn(A, t, gid) { // a sample point riding Newton's cooling curve
-    const P = [[6, 8], [16, 26], [26, 35], [44, 40]];
-    const bz = u => [0, 1].map(k => (1 - u) ** 3 * P[0][k] + 3 * (1 - u) ** 2 * u * P[1][k] + 3 * (1 - u) * u * u * P[2][k] + u ** 3 * P[3][k]);
-    const frames = Array.from({ length: 21 }, (_, i) => { const u = i / 20, [x, y] = bz(u); const op = i === 0 || i === 20 ? 0 : 1; return `${r(u * 90)}%{transform:translate(${r(x - 44)}px,${r(y - 40)}px);opacity:${op}}`; }).join('') + `100%{transform:translate(-38px,-32px);opacity:0}`;
-    const ride = A.anim(frames, `6s linear 1s infinite`);
-    return `<path d="M5 4v39h40" stroke="${t.line}" stroke-width="1.5" stroke-linecap="round"/><path d="M6 8C16 26 26 35 44 40" stroke="url(#${gid})" stroke-width="2.4" stroke-linecap="round"/><circle class="${ride}" cx="44" cy="40" r="3.4" fill="${t.fg}"/>`;
-  },
   ar(A, t) { // paint blobs landing on a wall, then the wall resets
     const blobs = [[16, 18, 6, 0], [29, 15, 4.5, 1], [24, 28, 7, 2], [36, 29, 4, 0], [13, 32, 3.5, 1]];
     return `<rect x="4" y="6" width="40" height="36" rx="4" stroke="${t.line}" stroke-width="1.5"/>` + blobs.map(([x, y, rr, c], i) => {
@@ -357,10 +349,10 @@ function projects({ dark, narrow }) {
   st.add('halo', '@keyframes halo{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}.halo{transform-origin:center;animation:halo 3.6s ease-out infinite}');
   let body = '', W, H;
   if (!narrow) {
-    W = 846; H = 376; const hub = [423, 188], ys = [62, 188, 314], S = 58;
+    W = 846; H = 376; const hub = [423, 188], S = 58, YS = { left: [62, 188, 314], right: [125, 251] };
     body += `<ellipse cx="${hub[0]}" cy="${hub[1]}" rx="120" ry="92" stroke="${p.line}" stroke-dasharray="2 8" class="anim" style="animation:orbit 12s linear infinite"/>`;
     PROJECTS.forEach((pr, i) => {
-      const left = i < 3, y = ys[i % 3], dx = left ? 270 : 576, c = p[pr.color];
+      const left = i < 3, y = YS[left ? 'left' : 'right'][left ? i : i - 3], dx = left ? 270 : 576, c = p[pr.color];
       const d = `M${hub[0]} ${hub[1]}C${left ? 370 : 476} ${hub[1]} ${left ? 330 : 516} ${y} ${dx} ${y}`;
       const L = pathLength(d);
       body += `<path d="${d}" stroke="${p.line}" stroke-width="1.5"/>`;
