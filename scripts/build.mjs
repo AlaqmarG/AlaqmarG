@@ -12,44 +12,47 @@ const fit = (s, size, max, mono, where) => { const w = textWidth(s, size, mono);
 // CONTENT. Every fact here must come from the verified content sheet. See MAINTENANCE.md.
 // =====================================================================================
 const HERO_LABEL = { wide: 'SWE @ RBC  ·  CS @ BROCKU  ·  TORONTO', narrow: 'SWE @ RBC · CS @ BROCKU' };
-const PHRASES = ['AI agents at bank scale', 'Netcode for a 28M+ visit game', 'Physics-informed neural nets'];
+const PHRASES = ['A self-healing agent at RBC', 'Netcode for a 28M+ visit game', 'Two self-hosted k3s clusters'];
 const STAGES = [
   { key: 'games', label: 'Games', sub: 'Roblox · Luau' },
-  { key: 'telemetry', label: 'Telemetry', sub: '2M+ req / month' },
+  { key: 'telemetry', label: 'Telemetry', sub: '300+ game servers' },
   { key: 'pipelines', label: 'Pipelines', sub: 'BigQuery · Snowflake' },
-  { key: 'agents', label: 'AI agents', sub: 'MCP · TypeScript' },
-  { key: 'devs', label: 'Developers', sub: '40+ apps, 1 router' },
+  { key: 'agents', label: 'AI agents', sub: 'Octokit · TypeScript' },
+  { key: 'devs', label: 'Developers', sub: '~1,000 events / sec' },
 ];
-// Metric strips: 3 cells each. viz types are the cases in viz() below.
+// Metric strips: 3 cells each. viz types are the cases in viz() below. 'dots' takes n (how many dots).
 const STRIPS = {
   'stage-rbc': { color: 'rbc', cells: [
-    { viz: 'shrink', value: '7h → 30m', label: 'nightly scan of 300k+ repos' },
-    { viz: 'fanout', value: '40+ apps', label: 'behind one event router', vw: 150 },
-    { viz: 'grid', value: '2,000+', label: 'agentic repos catalogued', vw: 200 },
+    { viz: 'shrink', value: '7h → 30m', label: 'nightly scan of 30,000 repos' },
+    { viz: 'fanout', value: '~1,000/s', label: 'GitHub events into one router', vw: 150 },
+    { viz: 'dots', n: 4, value: '4× verified', label: 'before the agent reuses a fix', vw: 74 },
+  ] },
+  'stage-anime': { color: 'games', cells: [
+    { viz: 'line', value: '30K+', label: 'peak concurrent players', vw: 180 },
+    { viz: 'dots', n: 14, value: '~$150K', label: 'made in its first 2 weeks' },
+    { viz: 'grid', value: 'roblox-ts', label: 'entity component system', vw: 170 },
   ] },
   'stage-shiloh': { color: 'shiloh', cells: [
-    { viz: 'grow', value: '+62.5%', label: 'payer conversion' },
     { viz: 'tiles', value: '60 levels', label: 'procedural, from 20 elements' },
     { viz: 'line', value: '4.4M+', label: 'visits, Escape The Labryn', vw: 180 },
+    { viz: 'fanin', value: 'Luau', label: 'matchmaking and NPC behaviour', vw: 150 },
   ] },
   'stage-boltable': { color: 'boltable', cells: [
-    { viz: 'fanin', value: '2M+ req/mo', label: 'telemetry from 300+ servers', vw: 150 },
+    { viz: 'fanin', value: '300+', label: 'game servers feeding BigQuery', vw: 150 },
     { viz: 'pass', value: '28M+', label: 'visits, GOAL CLASH netcode', vw: 140 },
-    { viz: 'dots', value: '15', label: 'live titles, releases run' },
+    { viz: 'fanout', value: 'Ad portal', label: 'brand ads across studio games', vw: 150 },
   ] },
   'education': { color: 'brock', cells: [
     { viz: 'ring', value: '3.89', label: "Major GPA · Dean's Honour List" },
-    { viz: 'line', value: '$36K', label: 'scholarships · 4 years', vw: 150 },
-    { viz: 'grid', value: '900+', label: 'CS Club · exec & dev lead', vw: 170 },
+    { viz: 'line', value: '$29K', label: 'PS752 Scholarship (CAD)', vw: 150 },
+    { viz: 'grid', value: '900+', label: 'CS Club · dev team lead', vw: 170 },
   ] },
 };
 // Project graph. glyph = key in GLYPHS (animated icons). hook = the one-line "what is it" (keep ≤ ~32 chars).
+// The first half of the list (rounded up) sits left of the hub, the rest on the right.
 const PROJECTS = [
-  { glyph: 'csc', title: 'Brock CSC portal', metric: 'revocation 1 day → 15s', hook: 'led the dev team · brockcsc.ca', color: 'brock' },
-  { glyph: 'ar', title: 'Git Out of Town', metric: '26-hour AR build', hook: 'paint real walls in AR', color: 'games' },
-  { glyph: 'storefront', title: 'Storefront Lab', metric: '3 shopper agents > 8/10', hook: 'AI shoppers rate each redesign', color: 'agents' },
-  { glyph: 'knapsack', title: 'Parallel Knapsack', metric: 'first OpenMPI version', hook: 'when does parallelism pay off?', color: 'telemetry' },
-  { glyph: 'arc', title: 'ARC-AGI synthesis', metric: 'BFS · GBFS · A* search', hook: 'search over grid programs', color: 'devs' },
+  { glyph: 'csc', title: 'Brock CS Club Portal', metric: 'revocation 1 day → 15s', hook: 'lead the dev team · brockcsc.ca', color: 'brock' },
+  { glyph: 'deploy', title: 'Self-Hosted Deploy Platform', metric: '2 k3s clusters', hook: 'database-free GitOps deploy API', color: 'pipelines' },
 ];
 
 // ---------- stage icons (24x24 grid, stroked) ----------
@@ -176,7 +179,7 @@ function replay(st, name, prop, from, to) {
   st.add(name, `@keyframes ${name}{0%,56%{${prop}:${to}}64%,70%{${prop}:${from}}88%,100%{${prop}:${to}}}`);
   return `animation:${name} 10s ease-in-out infinite`;
 }
-function viz(st, type, x, y, w, h, c, p, seed = 1) {
+function viz(st, type, x, y, w, h, c, p, seed = 1, cell = {}) {
   const mid = y + h / 2; let out = '';
   const anim = (name, kf) => st.add(name, kf);
   switch (type) {
@@ -184,12 +187,6 @@ function viz(st, type, x, y, w, h, c, p, seed = 1) {
       const k = 30 / 420, d = `M${r(x + 4)} ${r(mid)}H${r(x + w - 4)}`, L = w - 8;
       out += `<path d="${d}" stroke="${p.track}" stroke-width="8" stroke-linecap="round"/>`;
       out += `<path d="${d}" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${r(L)} ${r(L * 2)}" stroke-dashoffset="${r(L * (1 - k))}" style="${replay(st, 'shrink', 'stroke-dashoffset', 0, r(L * (1 - k)))}"/>`;
-      break;
-    }
-    case 'grow': { // +62.5%: before (track) vs after (colour)
-      const L = (w - 8) * 0.6, d1 = `M${r(x + 4)} ${r(mid - 6)}h${r(L)}`, d2 = `M${r(x + 4)} ${r(mid + 6)}h${r(L * 1.625)}`, L2 = L * 1.625;
-      out += `<path d="${d1}" stroke="${p.faint}" stroke-width="7" stroke-linecap="round" opacity=".45"/>`;
-      out += `<path d="${d2}" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${r(L2)} ${r(L2 * 2)}" style="${replay(st, 'grow', 'stroke-dashoffset', r(L2 - L), 0)}"/>`;
       break;
     }
     case 'fanout': case 'fanin': { // one router to many apps / many servers to one API
@@ -243,8 +240,8 @@ function viz(st, type, x, y, w, h, c, p, seed = 1) {
       out += `<circle cx="${a}" cy="${mid + 3}" r="4.5" fill="${c}" class="anim pass"/>`;
       break;
     }
-    case 'dots': { // 15 live titles, a release wave across them
-      const n = 15, gap = Math.min(16, w / n);
+    case 'dots': { // n items in a row, a wave passing across them
+      const n = cell.n || 15, gap = Math.min(16, w / n);
       anim('wave', '@keyframes wave{0%,100%{transform:scale(1)}10%{transform:scale(1.7)}20%{transform:scale(1)}}.wave{transform-origin:center}');
       const dr = r(Math.min(3.5, gap * 0.3)); // keep dots apart at 84px wide (phone), even at the wave's 1.7x peak
       for (let i = 0; i < n; i++) out += `<circle cx="${r(x + 5 + i * gap)}" cy="${r(mid)}" r="${dr}" fill="${c}" class="anim wave" style="animation:wave 4s ease-in-out ${r(i * 0.12)}s infinite"/>`;
@@ -269,7 +266,7 @@ function strip(cells, color, { dark, narrow }) {
     cells.forEach((cell, i) => {
       const x0 = i * cw, vw = Math.min(cw - 40, cell.vw || 200);
       fit(cell.label, 14, cw - 16, false, 'strip label'); fit(cell.value, 28, cw - 16, true, 'strip value');
-      body += viz(st, cell.viz, x0, 8, vw, 34, c, p, i + 1);
+      body += viz(st, cell.viz, x0, 8, vw, 34, c, p, i + 1, cell);
       body += text(x0, 80, cell.value, { size: 28, fill: c, mono: true, weight: 700, ls: -0.5 });
       body += text(x0, 103, cell.label, { size: 14, fill: p.muted });
     });
@@ -278,7 +275,7 @@ function strip(cells, color, { dark, narrow }) {
     cells.forEach((cell, i) => {
       const y0 = i * rh;
       fit(cell.label, 14, 236, false, 'strip narrow label');
-      body += viz(st, cell.viz, 0, y0 + 14, 84, 30, c, p, i + 1);
+      body += viz(st, cell.viz, 0, y0 + 14, 84, 30, c, p, i + 1, cell);
       body += text(104, y0 + 28, cell.value, { size: 22, fill: c, mono: true, weight: 700, ls: -0.4 });
       body += text(104, y0 + 50, cell.label, { size: 14, fill: p.muted });
     });
@@ -309,6 +306,13 @@ const GLYPHS = {
   csc(A, t, gid) { // a lock that fails closed
     const k = A.anim(`0%,8%{transform:translateY(0)}18%,52%{transform:translateY(-6px)}62%,100%{transform:translateY(0)}`, `5s ${EASE} 1s infinite`);
     return `<path class="${k}" d="M16 23v-6a8 8 0 0 1 16 0v6" stroke="${t.muted}" stroke-width="2" stroke-linecap="round"/><rect x="10" y="22" width="28" height="21" rx="4" fill="url(#${gid})"/><circle cx="24" cy="31" r="2.6" fill="${t.bg}"/><path d="M24 33v4" stroke="${t.bg}" stroke-width="2" stroke-linecap="round"/>`;
+  },
+  deploy(A, t) { // a rollout reaching three stacked nodes in turn
+    return [7, 19.5, 32].map((y, i) => {
+      const a = 6 + i * 16;
+      const k = A.anim(`0%,${a}%{opacity:.2}${a + 8}%,88%{opacity:1}96%,100%{opacity:.2}`, `6s ${EASE} 1s infinite`);
+      return `<rect x="5" y="${y}" width="38" height="9" rx="3" stroke="${t.muted}" stroke-width="1.5"/><circle class="${k}" cx="11" cy="${y + 4.5}" r="2.3" fill="${t.g[i]}"/><path d="M18 ${y + 4.5}h19" stroke="${t.line}" stroke-width="1.8" stroke-linecap="round"/>`;
+    }).join('');
   },
   knapsack(A, t) { // four workers moving through branches in parallel
     return [10, 19, 28, 37].map((y, i) => {
@@ -349,10 +353,15 @@ function projects({ dark, narrow }) {
   st.add('halo', '@keyframes halo{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}.halo{transform-origin:center;animation:halo 3.6s ease-out infinite}');
   let body = '', W, H;
   if (!narrow) {
-    W = 846; H = 376; const hub = [423, 188], S = 58, YS = { left: [62, 188, 314], right: [125, 251] };
-    body += `<ellipse cx="${hub[0]}" cy="${hub[1]}" rx="120" ry="92" stroke="${p.line}" stroke-dasharray="2 8" class="anim" style="animation:orbit 12s linear infinite"/>`;
+    // Up to 2 projects: one row, tiles pulled in towards the hub so long titles have room. More: rows 126px apart.
+    const n = PROJECTS.length, nL = Math.ceil(n / 2), rows = Math.max(nL, n - nL), few = n <= 2;
+    const off = few ? 118 : 153, rx = off - 33, ry = Math.round(rx * 0.767), room = 423 - off - 45;
+    W = 846; H = few ? 172 : 124 + (rows - 1) * 126; const hub = [423, H / 2], S = 58;
+    const ysOf = k => Array.from({ length: k }, (_, j) => hub[1] + (j - (k - 1) / 2) * 126);
+    const YS = { left: ysOf(nL), right: ysOf(n - nL) };
+    body += `<ellipse cx="${hub[0]}" cy="${hub[1]}" rx="${rx}" ry="${ry}" stroke="${p.line}" stroke-dasharray="2 8" class="anim" style="animation:orbit 12s linear infinite"/>`;
     PROJECTS.forEach((pr, i) => {
-      const left = i < 3, y = YS[left ? 'left' : 'right'][left ? i : i - 3], dx = left ? 270 : 576, c = p[pr.color];
+      const left = i < nL, y = YS[left ? 'left' : 'right'][left ? i : i - nL], dx = hub[0] + (left ? -off : off), c = p[pr.color];
       const d = `M${hub[0]} ${hub[1]}C${left ? 370 : 476} ${hub[1]} ${left ? 330 : 516} ${y} ${dx} ${y}`;
       const L = pathLength(d);
       body += `<path d="${d}" stroke="${p.line}" stroke-width="1.5"/>`;
@@ -360,7 +369,7 @@ function projects({ dark, narrow }) {
       body += `<rect x="${dx - S / 2}" y="${y - S / 2}" width="${S}" height="${S}" rx="${r(S * 0.26)}" stroke="${c}" stroke-width="1.5" opacity="0" class="anim halo" style="animation-delay:${r(3.4 - ((i * 0.9) % 3.4))}s"/>`;
       body += tile(A, p, pr, i, dx, y, S);
       const tx = left ? dx - S / 2 - 16 : dx + S / 2 + 16, a = left ? 'end' : 'start';
-      fit(pr.title, 17, 225, false, 'proj'); fit(pr.metric, 14, 225, true, 'proj metric'); fit(pr.hook, 13.5, 228, false, 'proj hook');
+      fit(pr.title, 17, room, false, 'proj'); fit(pr.metric, 14, room, true, 'proj metric'); fit(pr.hook, 13.5, room + 3, false, 'proj hook');
       body += text(tx, y - 12, pr.title, { size: 17, fill: p.fg, weight: 600, anchor: a });
       body += text(tx, y + 9, pr.metric, { size: 14, fill: c, mono: true, anchor: a });
       body += text(tx, y + 30, pr.hook, { size: 13.5, fill: p.muted, anchor: a });

@@ -1,11 +1,11 @@
 # Profile maintenance
 
 ## Where content lives
-- `README.md`: employer headers (logo, role, dates), the one line under each strip, the one-line `**Repos:**` link list under the project graph, the degree line, and the collapsed Toolbox.
+- `README.md`: employer headers (logo, role, dates), the one line under each strip, the `**Repos:**` and `**Also public:**` link lines under the project graph, the degree line, and the collapsed Toolbox. Anime Overload has no brand asset, so its header is bold text only.
 - `scripts/build.mjs`, CONTENT block (top of the file):
   - `HERO_LABEL`, `PHRASES` (rotating tagline, 3 phrases), `STAGES` (5 pipeline nodes)
-  - `STRIPS` (3 metric cells per employer plus `education`; each cell is `{viz, value, label, vw?}`, and the viz types are the cases in `viz()`)
-  - `PROJECTS` (graph nodes: `title`, `metric`, `hook` (one line, about 32 characters max), `glyph` picks an animated icon from `GLYPHS`, `color` is a theme key). Adding a project means a node here and a link in the README `Repos` line.
+  - `STRIPS` (3 metric cells per employer plus `education`; each cell is `{viz, value, label, vw?, n?}`, the viz types are the cases in `viz()`, and `n` is the dot count for `dots`)
+  - `PROJECTS` (graph nodes: `title`, `metric`, `hook` (one line, about 32 characters max), `glyph` picks an animated icon from `GLYPHS`, `color` is a theme key). Adding a project means a node here and an entry in the README `Repos` line, linked only if its repo is public. The wide graph lays itself out from the number of projects.
 - Off-the-clock copy: `offClock()` in `scripts/build.mjs`.
 - Palette: `THEMES` in `scripts/lib.mjs`. Brock stays red in both themes.
 
