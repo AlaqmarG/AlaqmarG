@@ -12,7 +12,7 @@ const fit = (s, size, max, mono, where) => { const w = textWidth(s, size, mono);
 // CONTENT. Every fact here must come from the verified content sheet. See MAINTENANCE.md.
 // =====================================================================================
 const HERO_LABEL = { wide: 'SWE @ RBC  ·  CS @ BROCKU  ·  TORONTO', narrow: 'SWE @ RBC · CS @ BROCKU' };
-const PHRASES = ['A self-healing agent at RBC', 'Netcode for a 28M+ visit game', 'Two self-hosted k3s clusters'];
+const PHRASES = ['Octokit agent on OpenShift', 'Netcode for a 28M+ visit game', 'Two self-hosted k3s clusters'];
 const STAGES = [
   { key: 'games', label: 'Games', sub: 'Roblox · Luau' },
   { key: 'telemetry', label: 'Telemetry', sub: '300+ game servers' },

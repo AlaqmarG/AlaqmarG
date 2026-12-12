@@ -2,7 +2,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/hero-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero.svg" alt="Alaqmar Gandhi. SWE at RBC, CS at Brock University, Toronto. Rotating tagline: a self-healing agent at RBC; netcode for a 28M+ visit game; two self-hosted k3s clusters. Below, a pipeline diagram: Games (Roblox, Luau) to Telemetry (300+ game servers) to Pipelines (BigQuery, Snowflake) to AI agents (Octokit, TypeScript) to Developers (about 1,000 events a second).">
+  <img src="assets/hero.svg" alt="Alaqmar Gandhi. SWE at RBC, CS at Brock University, Toronto. Rotating tagline: an Octokit agent on OpenShift; netcode for a 28M+ visit game; two self-hosted k3s clusters. Below, a pipeline diagram: Games (Roblox, Luau) to Telemetry (300+ game servers) to Pipelines (BigQuery, Snowflake) to AI agents (Octokit, TypeScript) to Developers (about 1,000 events a second).">
 </picture>
 
 I build developer tools, backend services and multiplayer game systems, from Roblox studios to bank-wide platforms.
